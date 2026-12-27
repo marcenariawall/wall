@@ -64,7 +64,8 @@ header .bt{min-height:44px;padding:8px 18px}
 @keyframes acende{0%{opacity:0}8%{opacity:.75}14%{opacity:.1}26%{opacity:.1}32%{opacity:.9}40%{opacity:.35}60%,100%{opacity:1}}
 @keyframes sobe{from{opacity:0}to{opacity:1}}
 .ab.acesa .tudo{opacity:1;transition:opacity .5s}
-.ab.lanterna .tudo{opacity:1;-webkit-mask-image:radial-gradient(circle 230px at var(--x,50%) var(--y,40%),#000 15%,transparent);mask-image:radial-gradient(circle 230px at var(--x,50%) var(--y,40%),#000 15%,transparent)}
+.ab.lanterna .tudo{opacity:0;transition:opacity .25s;-webkit-mask-image:radial-gradient(circle 230px at var(--x,50%) var(--y,40%),#000 15%,transparent);mask-image:radial-gradient(circle 230px at var(--x,50%) var(--y,40%),#000 15%,transparent)}
+.ab.lanterna.foco .tudo{opacity:1}
 .int{position:absolute;right:var(--g);bottom:20px;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px 6px 8px;background:rgb(24 12 7/.82);color:#fff;border:0;border-radius:4px;cursor:pointer;font-size:15px}
 .int i{width:26px;height:36px;border-radius:3px;background:#f3ede6;position:relative;flex:none}
 .int i::after{content:"";position:absolute;inset:4px;border-radius:2px;background:linear-gradient(#fff 50%,#cfc4b8 50%);transition:transform .15s}
@@ -247,8 +248,10 @@ if(!calmo){
   const ini=()=>{if(ab.dataset.ok)return;ab.dataset.ok=1;ab.classList.add('abrindo');setTimeout(()=>{ab.classList.remove('abrindo');if(bt.getAttribute('aria-pressed')=='true')ab.classList.add('acesa');$('luzes').remove()},3400)};
   $('imgon').complete?ini():($('imgon').onload=ini,setTimeout(ini,2500));
 }
-bt.onclick=()=>{const on=bt.getAttribute('aria-pressed')!='true';bt.setAttribute('aria-pressed',on);bt.lastElementChild.textContent=on?'Apagar a luz':'Acender a luz';$('luzes')?.remove();ab.classList.remove('abrindo');ab.classList.toggle('acesa',on);ab.classList.toggle('lanterna',!on)};
-ab.addEventListener('pointermove',e=>{const b=ab.getBoundingClientRect();ab.style.setProperty('--x',e.clientX-b.left+'px');ab.style.setProperty('--y',e.clientY-b.top+'px')});
+bt.onclick=()=>{const on=bt.getAttribute('aria-pressed')!='true';bt.setAttribute('aria-pressed',on);bt.lastElementChild.textContent=on?'Apagar a luz':'Acender a luz';$('luzes')?.remove();ab.classList.remove('abrindo');ab.classList.toggle('acesa',on);ab.classList.toggle('lanterna',!on);ab.classList.remove('foco')};
+// a lanterna só acende longe do interruptor, para a luz apagar por completo
+ab.addEventListener('pointermove',e=>{const b=ab.getBoundingClientRect(),k=bt.getBoundingClientRect(),perto=Math.hypot(e.clientX-(k.left+k.width/2),e.clientY-(k.top+k.height/2))<140;if(!perto){ab.style.setProperty('--x',e.clientX-b.left+'px');ab.style.setProperty('--y',e.clientY-b.top+'px')}ab.classList.toggle('foco',!perto)});
+for(const t of['pointerleave','pointercancel'])ab.addEventListener(t,()=>ab.classList.remove('foco'));
 
 // galeria
 let y0=0;
