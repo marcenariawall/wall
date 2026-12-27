@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel de fotos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--nog:#21120b;--laca:#0f4a54;--frei:#e6c391}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;font:17px/1.5 "Familjen Grotesk","Trebuchet MS",sans-serif;color:#24150e;background:#fff}
+header,main{padding:22px max(4vw,16px)}header{background:var(--nog);color:#fff}
+h1{margin:0;font-size:30px;line-height:1.1;font-weight:600}h2{margin:0 0 10px;font-size:24px}header p{margin:8px 0 0;max-width:70ch;color:#e9dcd1}
+button,label.b{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border:0;border-radius:4px;background:var(--laca);color:#fff;cursor:pointer;display:inline-flex;align-items:center}
+button:disabled{background:#cfc6bf;color:#5f5148;cursor:default}
+:focus-visible,label.b:focus-within{outline:3px solid #d08a2c;outline-offset:2px}
+#abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}#abas button{background:#eee5dc;color:var(--nog);min-height:44px;padding:8px 16px;font-weight:400}#abas [aria-pressed=true]{background:var(--nog);color:#fff}
+#solta{border:2px dashed #a48c7b;border-radius:6px;padding:28px;text-align:center;margin-bottom:20px}#solta.em{background:#f6e8d2}#solta p{margin:10px 0 0}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+figure{margin:0;border:1px solid #ddd0c5;border-radius:6px;overflow:hidden}figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+figure div{padding:10px;display:grid;gap:8px}figure input{font:inherit;font-size:16px;padding:10px;border:1px solid #a48c7b;border-radius:4px;width:100%}
+.ac{display:flex!important;flex-wrap:wrap;gap:6px!important;padding:0!important}.ac button{min-height:44px;padding:6px 12px;font-size:15px;font-weight:400;background:#eee5dc;color:var(--nog)}
+figure small{color:#6a574c}
+#pub{margin-top:34px;padding:24px;background:var(--frei);border-radius:6px}#pub button{background:var(--nog)}#pub ol{margin:16px 0 0;padding-left:22px;max-width:75ch}
+#msg{min-height:26px;font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Painel de fotos da Wall Marcenaria</h1><p>Escolha o ambiente, adicione as fotos e baixe o pacote. O site só muda depois que você envia o pacote para o GitHub.</p><p id="sit"></p></header>
+<main>
+<div id="abas" role="group" aria-label="Ambientes"></div>
+<h2 id="tit"></h2>
+<div id="solta"><label class="b">Adicionar fotos<input type="file" id="arq" accept="image/*" multiple></label><p>Ou arraste as fotos para cá. Elas são reduzidas automaticamente para o site abrir rápido.</p></div>
+<p id="msg" role="status"></p>
+<div id="lista"></div>
+<section id="pub"><h2>Publicar no site</h2><button id="baixa" type="button" disabled>Baixar pacote de fotos</button>
+<ol><li>Descompacte o arquivo baixado. Dentro dele há uma pasta chamada <b>fotos</b>.</li><li>No repositório do GitHub, clique em <b>Add file</b> e depois em <b>Upload files</b>.</li><li>Arraste a pasta <b>fotos</b> inteira para a página e clique em <b>Commit changes</b>.</li><li>Espere alguns minutos e recarregue o site. Se a foto não aparecer, use Ctrl + F5.</li></ol></section>
+</main>
+<!-- Este painel fica no computador. Ele lê do site a lista de fotos já publicadas. -->
+<script>const SITE='https://marcenariawall.github.io/wall/';document.write('<script src="'+SITE+'fotos/lista.js?'+Date.now()+'"><\/script>')</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const AMB=[['cozinha','Cozinhas'],['sala','Salas e painéis de TV'],['quarto','Quartos'],['closet','Closets e guarda-roupas'],['banheiro','Banheiros'],['escritorio','Escritórios'],['gourmet','Áreas gourmet'],['lavanderia','Lavanderias']];
+const D={};AMB.forEach(a=>D[a[0]]=((window.WALL_FOTOS||{})[a[0]]||[]).map(f=>({...f})));
+let at='cozinha',mudou=false,n=0;
+const muda=()=>{mudou=true;$('baixa').disabled=false};
+const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const tela=()=>{
+  $('abas').replaceChildren(...AMB.map(a=>{const b=el('button',{type:'button',textContent:`${a[1]} (${D[a[0]].length})`,onclick(){at=a[0];$('msg').textContent='';tela()}});b.setAttribute('aria-pressed',a[0]==at);return b}));
+  $('tit').textContent=AMB.find(a=>a[0]==at)[1];
+  const l=D[at],troca=(i,j)=>{[l[i],l[j]]=[l[j],l[i]];muda();tela()};
+  $('lista').replaceChildren(...l.map((f,i)=>{const leg=el('input',{value:f.legenda||'',placeholder:'Legenda (opcional)',oninput(){f.legenda=this.value;muda()}});leg.setAttribute('aria-label','Legenda da foto '+(i+1));
+    return el('figure',{},el('img',{src:f.url||SITE+f.src,alt:''}),el('div',{},el('small',{textContent:(i?'Foto '+(i+1):'Capa do ambiente')+(f.blob?', nova':'')}),leg,el('div',{className:'ac'},el('button',{type:'button',textContent:'Antes',disabled:!i,onclick:()=>troca(i,i-1)}),el('button',{type:'button',textContent:'Depois',disabled:i==l.length-1,onclick:()=>troca(i,i+1)}),el('button',{type:'button',textContent:'Remover',onclick(){l.splice(i,1);muda();tela()}}))))}));
+};
+const reduz=async f=>{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1800/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((s,e)=>c.toBlob(x=>x?s(x):e(),'image/jpeg',.84))};
+const add=async fs=>{const k=at;let ok=0,ruins=[];for(const f of fs){$('msg').textContent=`Preparando ${f.name}`;try{const blob=await reduz(f);D[k].push({src:`fotos/${k}/${Date.now().toString(36)}-${++n}.jpg`,legenda:'',blob,url:URL.createObjectURL(blob)});ok++}catch{ruins.push(f.name)}}
+  if(ok)muda();tela();$('msg').textContent=(ok?`${ok} foto${ok>1?'s':''} adicionada${ok>1?'s':''}. `:'')+(ruins.length?`Não foi possível abrir: ${ruins.join(', ')}. Salve em JPG ou PNG e tente de novo.`:'')};
+$('arq').onchange=e=>{add([...e.target.files]);e.target.value=''};
+for(const t of['dragover','dragleave','drop'])$('solta').addEventListener(t,e=>{e.preventDefault();$('solta').classList.toggle('em',t=='dragover');if(t=='drop')add([...e.dataTransfer.files])});
+// zip sem compressão (as fotos já são JPG)
+const T=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?i>>>1^0xEDB88320:i>>>1;return i>>>0});
+const crc=u=>{let c=~0;for(const b of u)c=T[(c^b)&255]^c>>>8;return ~c>>>0};
+const zip=async a=>{const P=[],C=[];let pos=0;const d=new Date(),dt=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),hr=d.getHours()<<11|d.getMinutes()<<5;
+  for(const[nome,blob]of a){const u=new Uint8Array(await blob.arrayBuffer()),q=new TextEncoder().encode(nome),c=crc(u);
+    const cab=(s,ex)=>{const v=new DataView(new ArrayBuffer(ex?46:30));let i=0;const w=x=>{v.setUint16(i,x,true);i+=2},g=x=>{v.setUint32(i,x,true);i+=4};g(s);if(ex)w(20);w(20);w(0);w(0);w(hr);w(dt);g(c);g(u.length);g(u.length);w(q.length);w(0);if(ex){w(0);w(0);w(0);g(0);g(pos)}return v.buffer};
+    C.push(cab(0x02014b50,true),q);P.push(cab(0x04034b50),q,u);pos+=30+q.length+u.length}
+  const t=C.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,a.length,true);e.setUint16(10,a.length,true);e.setUint32(12,t,true);e.setUint32(16,pos,true);
+  return new Blob([...P,...C,e.buffer],{type:'application/zip'})};
+$('baixa').onclick=async()=>{const lista={};for(const k in D)lista[k]=D[k].map(f=>({src:f.src,legenda:f.legenda||''}));
+  const novas=Object.values(D).flat().filter(f=>f.blob).map(f=>[f.src,f.blob]);
+  const z=await zip([['fotos/lista.js',new Blob(['window.WALL_FOTOS = '+JSON.stringify(lista,null,1)+';\n'])],...novas]);
+  const a=el('a',{href:URL.createObjectURL(z),download:'fotos-wall.zip'});document.body.append(a);a.click();a.remove();mudou=false;$('msg').textContent='Pacote baixado. Agora siga os passos abaixo.'};
+addEventListener('beforeunload',e=>{if(mudou)e.preventDefault()});
+const total=Object.values(D).flat().length;
+$('sit').textContent=window.WALL_FOTOS?`Fotos já publicadas no site: ${total}.`:'Nenhuma foto publicada foi encontrada no site. Se você já enviou fotos antes, confira a internet, recarregue esta página e só continue quando elas aparecerem.';
+tela();
+}
+</script>
+</body>
+</html>
